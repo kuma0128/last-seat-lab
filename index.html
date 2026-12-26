@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Seat Lab — A race condition you can replay</title>
+<meta name="description" content="Two buyers, one seat. Find the single swap that sells it twice, fix the checkout, and export a Node script to reproduce it in SQLite.">
+<link rel="icon" href="mark.svg">
+<link rel="preload" href="fonts/BarlowCondensed-BlackItalic.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#demo">Skip to replay</a>
+<header>
+<div class="top"><a class="brand" href="./" aria-label="Last Seat Lab home"><img alt="" width="39" height="33" src="mark.svg">LAST SEAT <em>LAB</em></a>
+<span class="quiet">An interactive concurrency lab</span>
+<nav><button class="link" id="how">How it works</button><a href="https://github.com/kuma0128/last-seat-lab" target="_blank" rel="noreferrer">Code ↗</a></nav>
+</div>
+</header>
+<main>
+<section class="intro">
+<div><span class="kicker"><i></i> BOX OFFICE &nbsp;/&nbsp; TEST 01</span>
+<h1 id="title">ONE SEAT.<br><span>TWO TICKETS.</span></h1></div>
+<div class="lede"><p id="lead">Two buyers. Both see a seat. Both get a ticket. A test that runs one buyer at a time misses the bug.</p>
+<button class="primary" id="play"><span aria-hidden="true">▶</span> Replay the race</button></div>
+</section>
+<div id="problem" role="status"></div>
+<div class="controls">
+<div class="control" id="examples" role="group" aria-label="Checkout strategy"></div>
+<div class="row">
+<label>Buyers <select id="buyers"><option>2</option><option>3</option></select></label>
+<label>Seats <select id="seats"><option>1</option><option>2</option></select></label>
+<button class="thin" id="edit"><b>&lt;/&gt;</b> Edit steps</button>
+</div>
+</div>
+<section id="demo" tabindex="-1" aria-label="Interactive replay">
+<div class="stage">
+<div class="stageHead"><h2 id="runName">Replay</h2><p class="mono" id="turnNo"></p></div>
+<div class="panel">
+<div class="tally"><div><small>INITIAL STOCK</small><strong id="opened"></strong></div>
+<div><small>ON RECORD</small><strong id="left"></strong></div><div><small>TICKETS SOLD</small><strong id="sold"></strong></div></div>
+<div id="ticketRack"></div>
+<div id="warning" role="status" aria-atomic="true"></div>
+</div>
+<div class="transport">
+<button id="start" title="Return to start" aria-label="Return to start">|◀</button>
+<button id="back" aria-label="Previous step" title="Previous step">‹</button>
+<button id="run" class="dark" aria-label="Play" title="Play">▶</button>
+<button id="next" aria-label="Next step" title="Next step">▶|</button>
+<input aria-label="Replay step" id="scrub" type="range" min="0" max="4" value="4">
+<span id="step" class="mono"></span></div>
+</div>
+<div class="rail">
+<div class="stageHead"><h2>Order of events</h2><button id="share" class="link">Copy replay ↗</button></div>
+<div class="flow" id="flow"></div>
+<div class="switchBlock"><p id="explain"></p>
+<button id="swap" class="route"></button></div>
+</div>
+</section>
+<div class="comparison" id="comparison"><button class="outline" id="compare">Compare with a fix ↔</button><p>Replay both checkouts in lockstep. Find the first difference.</p></div>
+<section class="outcomes">
+<div class="resultHead"><div><span class="kicker">EXHAUSTIVE CHECK</span><h2 id="result"></h2></div><div class="legend"><span><b>✓</b> Pass</span><span><b>×</b> Fail</span></div></div>
+<div class="meter" aria-hidden="true"><div></div></div>
+<p id="scope"></p>
+<div id="tiles" aria-label="All possible orderings"></div>
+<div id="pager"><button id="prevSet" class="outline">← Previous</button><span id="pageNo" class="mono"></span><button id="nextSet" class="outline">Next →</button></div>
+<div class="links"><button id="normal" class="link">Try one at a time</button><button id="worst" class="link">Fewest switches</button><button class="link" id="pair">Compare one swap</button></div>
+</section>
+<section class="lab">
+<div><span class="kicker">THE CHECKOUT</span><h2 id="method"></h2><p id="hint"></p><div id="lines"></div><button class="outline" id="change">Change the steps →</button></div>
+<div><span class="kicker">THE SQLITE REPRO</span><h2>Run it in SQLite.</h2><p id="runCopy"></p>
+<pre tabindex="0">node last-seat.mjs
+node last-seat.mjs --fix</pre>
+<button class="dark" id="save">↓ Download test</button>
+<button class="link" id="view">View source</button>
+</div>
+</section>
+<section class="checks"><h2>What counts as a pass?</h2>
+<div><span>01</span><p><b>Never oversell.</b> Each ticket needs a seat. Stock cannot fall below zero.</p></div>
+<div><span>02</span><p><b>Keep the books straight.</b> Sold plus remaining must equal the starting inventory.</p></div>
+<div><span>03</span><p><b>Serve buyers.</b> Fill every seat that has a willing buyer. Shutting the office fails.</p></div>
+</section>
+<footer><div>Last Seat Lab <span>·</span> Runs locally in your browser.</div><a href="https://github.com/kuma0128/last-seat-lab" target="_blank" rel="noreferrer">Source &amp; test suite ↗</a></footer>
+</main>
+<dialog id="duel" aria-labelledby="duelTitle">
+<div class="stageHead"><h2 id="duelTitle">Same order, different checkout</h2><button data-close aria-label="Close comparison">✕</button></div>
+<p id="duelDesc"></p>
+<div class="split">
+  <div><span id="beforeName" class="kicker">ORIGINAL</span><strong id="beforeTotal"></strong><p id="beforeAction"></p></div>
+  <div><span class="kicker">ATOMIC CLAIM</span><strong id="afterTotal"></strong><p id="afterAction"></p></div>
+</div>
+<div id="diffGrid" aria-label="Choose a comparison step"></div>
+<p id="diffCopy" role="status"></p>
+<div class="links"><button id="duelPlay" class="dark">Replay both</button><button id="apply" class="outline">Apply fix →</button></div>
+</dialog>
+<dialog id="editor" aria-labelledby="edTitle">
+<form id="edForm"><div class="stageHead"><h2 id="edTitle">Edit checkout steps</h2><button type="button" data-close aria-label="Close editor">✕</button></div>
+<p>Every buyer follows the same steps, top to bottom. Use up to four words. The final word must be a sale or cancellation.</p>
+<label for="code">One instruction per line</label><textarea id="code" rows="4" maxlength="128" spellcheck="false" autocapitalize="none"></textarea>
+<p id="parseErr" role="alert"></p>
+<div id="ops"></div>
+<div class="links"><button type="submit" class="primary">Test all orders</button><button class="link" type="button" id="loadFix">Use guarded version</button></div>
+</form></dialog>
+<dialog id="info" aria-labelledby="infoTitle"><div class="stageHead"><h2 id="infoTitle">One seat, two receipts</h2><button data-close aria-label="Close explanation">✕</button></div>
+<p>Cashier A checks a seat count. Before A can finish, cashier B can read the same count. Both can write zero and print a ticket. The database still says zero, so checking only the counter misses the error.</p>
+<h3>Try it</h3>
+<ol><li>Replay a failure. Tap a step to freeze it.</li><li>Swap two adjacent steps. What did the second buyer see?</li><li>Try checking twice. Then try an atomic claim, which checks and decrements stock together.</li></ol>
+<h3>What is actually tested?</h3>
+<p>The browser enumerates every ordering of these steps while preserving each buyer’s own order. Each step is indivisible. A is always buyer A. Order counts are not real-world probabilities.</p>
+<p>“Fewest switches” selects a failing ordering with the fewest changes between buyers. It does not shorten the program. The downloaded Node test runs your chosen ordering against an independent SQLite implementation. The script opens a temporary file and a connection per buyer. Statements run in schedule order. Supply a trusted checkout module with <code>--adapter</code> to try your own SQL in this fixture.</p>
+<p>This is a bounded model. It does not cover arbitrary code, payment retries, crashes or database isolation across multiple servers.</p>
+<button class="dark" data-close>Back to the lab</button></dialog>
+<dialog id="source" aria-labelledby="srcTitle"><div class="stageHead"><h2 id="srcTitle">Your SQLite test</h2><button data-close aria-label="Close source">✕</button></div><pre tabindex="0" id="sourceText"></pre><button id="download" class="primary">↓ Download test</button></dialog>
+<div id="toast" role="status"></div>
+<noscript>This lab needs JavaScript to enumerate and replay the checkout orders.</noscript>
+<script>if(location.protocol==='file:'){document.getElementById('problem').innerHTML='To start, serve this folder over HTTP or <a href="https://kuma0128.github.io/last-seat-lab/">open the live lab</a>.'}</script>
+<script type="module" src="app.js"></script>
+</body></html>\n
