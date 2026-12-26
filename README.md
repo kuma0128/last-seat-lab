@@ -70,4 +70,4 @@ Code and examples are available under the [MIT License](LICENSE).
 
 Created for GenHacks in December 2026. OpenAI Codex developed the app, tests, documentation and demo. Claude Code (Opus 5.6) reviewed the concept and source and suggested the comparison and adapter. The app makes no model calls. The demo uses synthetic narration from OpenAI Sound, captured browser views, Node.js, @napi-rs/canvas and FFmpeg.
 
-The locally served fonts are Barlow Condensed by Jeremy Tribby and Space Grotesk by Florian Karsten. Their SIL Open Font License notices are included [here](fonts/barlowcondensed-OFL.txt) and [here](fonts/spacegrotesk-OFL.txt).\n
+The locally served fonts are Barlow Condensed by Jeremy Tribby and Space Grotesk by Florian Karsten. Their SIL Open Font License notices are included [here](fonts/barlowcondensed-OFL.txt) and [here](fonts/spacegrotesk-OFL.txt).

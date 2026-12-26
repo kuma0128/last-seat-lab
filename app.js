@@ -269,4 +269,4 @@ function boot(){
   load(spec(presets.stale.code));
 }
 addEventListener('hashchange',()=>{if(location.hash!=='#demo')boot()});
-boot();\n
+boot();

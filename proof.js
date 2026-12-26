@@ -110,4 +110,4 @@ export function testSource(c,order) {
     "}",
     "run().catch(error=>{ console.error('ERROR',error.message); process.exitCode=2; });",''
   ].join('\n');
-}\n
+}

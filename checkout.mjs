@@ -12,4 +12,4 @@ export function checkout(db, {op}) {
     'UPDATE inventory SET stock = stock - 1 WHERE stock > 0 RETURNING stock'
   ).get();
   return row !== undefined;
-}\n
+}

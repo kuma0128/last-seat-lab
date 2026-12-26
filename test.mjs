@@ -116,4 +116,4 @@ test('Published adapter works, failing invariant and runtime errors are distinct
     assert.equal(changed.status,1);
     assert.match(changed.stdout,/step 1 · stock and receipts disagree/);
   }finally{rmSync(dir,{recursive:true,force:true})}
-});\n
+});

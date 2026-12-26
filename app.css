@@ -255,4 +255,3 @@ dialog [data-close]:not(.dark){padding:9px 12px;background:#ebece3}
 @media(max-width:570px){.split>div{padding:10px}.split p{font-size:13px}.split .kicker{font-size:10px}.split strong{font-size:clamp(18px,5vw,25px)}.comparison{gap:8px}#duel{padding:16px}#diffGrid button{padding:7px}}
 
 [hidden]{display:none!important}
-\n
